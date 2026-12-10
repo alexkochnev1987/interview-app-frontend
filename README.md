@@ -1,5 +1,27 @@
 # Interview App — Frontend
 
+An interview management application for recruiters and candidates. The frontend provides interview and question workflows, role-aware navigation and candidate assessment/feedback screens. It communicates with a separate [NestJS backend](https://github.com/alexkochnev1987/interview-app-backend) through a generated OpenAPI contract.
+
+## System overview
+
+```mermaid
+flowchart LR
+    U["Recruiter / candidate"] --> WEB["Next.js application"]
+    WEB --> GATE["Routing and session gates"]
+    GATE --> CLIENT["Typed API client"]
+    CLIENT --> API["NestJS REST API"]
+    API --> DB[("PostgreSQL")]
+    API --> STORE["Object storage / MinIO locally"]
+    SPEC["Backend OpenAPI specification"] --> TYPES["Generated frontend types"]
+    TYPES --> CLIENT
+```
+
+The backend is responsible for authorization and persistent business state; frontend routing checks improve navigation and do not replace server-side access control. CI detects drift between the committed OpenAPI specification and generated frontend types.
+
+The browser smoke tests use a mock API; they do not prove full end-to-end operation against a deployed backend. See the [backend repository](https://github.com/alexkochnev1987/interview-app-backend) for service integration coverage.
+
+## Developer documentation
+
 Next.js app. API calls are rewritten to the backend (`BACKEND_URL` in `.env.local`; see `next.config.js`).
 
 OpenAPI flow is automated from the backend repo:
@@ -35,7 +57,7 @@ Testing pyramid for this repo:
 | **Integration** | backend | `npm run test:integration` | API contracts, session auth, permissions by role, recruiter journey (question → interview → take link) |
 | **E2E** | frontend | `npm run test:e2e` | Browser smoke: guest redirect to login |
 
-### Test counts (current)
+### Documented test counts (snapshot; rerun suites for current totals)
 
 | Repo | Layer | Tests | Notes |
 |------|-------|------:|-------|
